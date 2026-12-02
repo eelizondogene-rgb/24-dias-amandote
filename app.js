@@ -99,7 +99,7 @@ function spotify(id,type='track'){
 function showLockedMessage(n){
   const unlockDay = CONFIG.releaseDay + (n-1);
   content.innerHTML = `<h2>♡ Todavía no, ${CONFIG.nickname}</h2><p>Esta sorpresa se abre el <b>${unlockDay} de diciembre</b>. Mientras tanto, esta página ya es tuya y cada día va a revelarte algo más.</p>`;
-  modal.showModal();
+  if(!modal.open) modal.showModal();
 }
 function showTeaser(){
   content.innerHTML = `<h2>♡ Ya podés ver tu regalo</h2><p>Este calendario ya es oficialmente tuyo, ${CONFIG.nickname}. Pero el primer sobre se abre hasta el <b>1 de diciembre</b>. Quería que lo tuvieras desde hoy para que la espera también se sienta especial.</p><p class="timeline">Faltan poquitos días para empezar nuestro adviento.</p>`;
@@ -118,6 +118,11 @@ function openDay(n){
   if(n > allowed){ showLockedMessage(n); return; }
   markOpen(n);
   const day = DAYS[n-1];
+  if(n===1 || n===2){
+    renderSpecialDay(n);
+    if(!modal.open) modal.showModal();
+    return;
+  }
   content.innerHTML = `<small>❄ DÍA ${n} DE 24 ❄</small><h2>${day.title}</h2><p>${day.body}</p><div id="extra"></div>`;
   const e = $('#extra');
   switch(day.type){
@@ -280,6 +285,57 @@ function arcade(e,type){
   e.querySelector('#play').onclick=()=>{ cancelAnimationFrame(raf); score=0; frames=0; items=[]; running=true; e.querySelector('#gameResult').textContent='¡Vamos!'; loop(); };
   draw();
   stopGame=()=>{ running=false; cancelAnimationFrame(raf); document.removeEventListener('keydown',key); };
+}
+
+
+// Capítulos especiales 1 y 2: recuerdos y progreso independientes del calendario.
+const SPECIAL_KEY = 'adviento-capitulos-v1';
+const specialIds = {1:['letter','photo','promise'],2:['school','first','dates','official','ticket','quiz']};
+let specialSeen = new Set();
+try { specialSeen = new Set(JSON.parse(localStorage.getItem(SPECIAL_KEY) || '[]')); } catch {}
+function specialMark(id){
+  specialSeen.add(id);
+  try { localStorage.setItem(SPECIAL_KEY,JSON.stringify([...specialSeen])); } catch {}
+}
+const specialGifts = {
+  letter:{title:'Mi precioso,',body:`${DAYS[0].body}\n\nNo quería que este diciembre fuera solo una cuenta regresiva para Navidad. Quería que fuera una cuenta de todos esos momentos, detalles y cosas tuyas que me hacen sonreír.\n\nGracias por ser mi compañero de aventuras y por darle tanta ternura a mi vida. Quiero que cada vez que abras una de estas sorpresas sintás un poquito de lo feliz que me hace tenerte en mi vida.\n\nCon todo mi amor, tu novia ♡`},
+  photo:{title:'Una foto, mil razones',body:'Hay fotos que me hacen sonreír apenas las veo. Esta es una de ellas. Mi razón de hoy: lo lindo que se siente compartir mi vida con vos. No importa si estamos de paseo, jugando o simplemente haciendo nada; me encanta que seas vos quien está a mi lado.',photos:['favoritaJuntos']},
+  promise:{title:'Nuestra promesa de diciembre',body:'Durante estos 24 días, no importa si estamos cerca o lejos, quiero que tengamos un ratito para nosotros. Abrí tu regalo cuando podás, sin prisa. Yo voy a estar feliz de que exista un pedacito de mí acompañándote.\n\nPrometo seguir eligiéndote, seguir celebrando las pequeñas cosas y hacer espacio para nuestras aventuras. No necesito un diciembre perfecto: te quiero a vos.'},
+  school:{title:'Antes de ser nosotros',body:'Éramos compañeros de escuela. Nos gustábamos, pero no llegamos a ser nada. Me hace sonreír pensar que no sabíamos todo lo que todavía nos esperaba. A veces la vida tiene formas muy bonitas de volver a juntar a dos personas.'},
+  first:{title:'20 de diciembre de 2025',body:'Salimos a hablar como amigos, con 22 años los dos. Y desde ese día no nos separamos más. Esta es la única foto que tengo de aquella primera salida. Si pudiera volver a ese día, volvería a elegir salir con vos.',photos:['primeraSalida']},
+  dates:{title:'Las primeras citas',body:'Me gusta volver a esos pequeños detalles que marcaron nuestro comienzo. Esas primeras salidas, las primeras fotos y las ganas de volvernos a ver. Qué bonito recordar que todavía nos quedaban tantas aventuras por descubrir.',photos:['primerasFotos','primerasCitas','detallesCitas']},
+  official:{title:'17 de enero de 2026',body:'El día que decidimos ser oficialmente nosotros. Me encanta pensar en todo lo que hemos vivido desde entonces. Gracias por convertir aquella historia que empezó en la escuela en una de mis historias favoritas.',photos:[]},
+  ticket:{title:'Boleto de colección · 002',body:'Salida: 20 de diciembre de 2025.\nOrigen: dos compañeros.\nDestino: seguir construyendo nuestra historia.\nPasajeros: vos y yo.\nVálido: cada vez que decidamos volver a elegirnos.'}
+};
+function specialCard(id,tag,symbol,title,body,label){
+  return `<article class="sp-card"><div class="sp-tag">${tag} <span>${specialSeen.has(id)?'✓':''}</span></div><div class="sp-symbol">${symbol}</div><h3>${title}</h3><p>${body}</p><button type="button" class="sp-link ${specialSeen.has(id)?'sp-read':''}" data-special="${id}">${label} ${specialSeen.has(id)?'✓':'→'}</button></article>`;
+}
+function specialPhoto(key,label){
+  const photo=MEDIA.photos[key];
+  return `<figure class="sp-polaroid"><img src="${photo.src}" alt="${photo.title}"><figcaption>${label}</figcaption></figure>`;
+}
+function specialProgress(n){
+  const ids=specialIds[n], count=ids.filter(id=>specialSeen.has(id)).length;
+  return `<div class="sp-progress"><span>${count} de ${ids.length} sorpresas descubiertas</span><div aria-hidden="true">${ids.map(id=>`<i class="${specialSeen.has(id)?'on':''}"></i>`).join('')}</div></div>`;
+}
+function renderSpecialDay(n){
+  const one=n===1;
+  const art=one?`<div class="sp-art"><div class="sp-letterback">Para Christhian<br><em>Con todo mi corazón.</em></div><button type="button" class="sp-envelope" data-special="letter" aria-label="Romper el sello y leer la carta"><span class="sp-seal">♡</span></button><span class="sp-ribbon">Hecho con amor y un poquito de código.</span></div>`:`<div class="sp-art sp-photos">${specialPhoto('primeraSalida','20.12.25 · Nuestra salida')}${specialPhoto('primerasFotos','Y así empezó todo…')}<span class="sp-stamp">NUESTRO<br>COMIENZO ♡</span></div>`;
+  content.innerHTML=`<div class="sp-page"><div class="sp-top"><span>❄ 0${n} DE DICIEMBRE · CAPÍTULO 0${n}</span><span>${one?'El inicio de un regalo':'Archivo de nuestra historia'}</span></div><div class="sp-hero ${one?'':'sp-hero2'}"><div><div class="sp-kicker">${one?'UN REGALO QUE NO SE COMPRA · SE SIENTE':'DE COMPAÑEROS A MI PERSONA FAVORITA'}</div><h2>${one?'Bienvenido,<br><em>mi precioso.</em>':'De la escuela<br><em>a nosotros.</em>'}</h2><p>${one?'Este diciembre quiero que tengas 24 maneras de descubrir cuánto te amo. Hoy empieza algo que hice pensando solamente en vos.':DAYS[1].body}</p><button type="button" class="sp-cta" data-special="${one?'letter':'first'}">${one?'Romper el sello ♡':'Volver al 20.12.25 ♡'}</button></div>${art}</div><div class="sp-section"><div><div class="sp-kicker">${one?'TU PRIMERA CAJITA DE AMOR':'UN RECORRIDO POR NUESTROS COMIENZOS'}</div><h3>${one?'Hay más dentro del sobre…':'Cuatro momentos que nos trajeron aquí'}</h3></div>${specialProgress(n)}</div>${one?`<div class="sp-grid sp-three">${specialCard('letter','01 / 03','✉','Una carta solo para vos','Las palabras que acompañan el primer día de nuestro adviento.','Leer mi carta')}${specialCard('photo','02 / 03','♡','Una foto, mil razones','Un recuerdo nuestro y una razón secreta por la que te elijo.','Descubrir recuerdo')}${specialCard('promise','03 / 03','✧','Promesa de diciembre','Un pequeño pacto para disfrutar estos 24 días juntos.','Abrir mi promesa')}</div>`:`<div class="sp-grid sp-four">${specialCard('school','CAPÍTULO 01','01','La escuela','Nos conocíamos, pero todavía no era nuestro momento.','Leer recuerdo')}${specialCard('first','20 DIC 2025','02','El reencuentro','La única foto de aquella primera salida.','Abrir foto')}${specialCard('dates','LOS PRIMEROS DÍAS','03','Las primeras citas','Detalles y fotos de cuando empezábamos a elegirnos.','Ver recuerdos')}${specialCard('official','17 ENE 2026','04','Ahora sí, nosotros','El día en que nuestra historia se volvió oficial.','Abrir capítulo')}</div><div class="sp-grid sp-two"><article class="sp-ticket"><div class="sp-kicker">RECUERDO DE COLECCIÓN · 002</div><h3>Un boleto para volver a elegirte</h3><p>Origen: dos compañeros. Destino: nosotros.</p><button class="sp-cta" data-special="ticket">${specialSeen.has('ticket')?'Volver a guardar ✓':'Guardar recuerdo ♡'}</button></article><article class="sp-card"><div class="sp-kicker">UN DESAFÍO DE MEMORIA</div><h3>¿Te acordás de aquel día?</h3><p>Una pregunta, una recompensa secreta.</p><button class="sp-link" data-special="quiz">${specialSeen.has('quiz')?'Volver a jugar ✓':'Jugar →'}</button></article></div>`}<div class="sp-closing"><div>✦ ${one?'Una pista para mañana: todo comenzó mucho antes de lo que imaginábamos.':'Si pudiera volver a ese día, volvería a salir con vos.'}<small>${specialIds[n].every(id=>specialSeen.has(id))?'♡ Descubriste todas las sorpresas de hoy.':'Tu historia continúa…'}</small></div><button type="button" data-chapter="${one?2:1}">${one?'Día 02 →':'← Día 01'}</button></div></div>`;
+  content.querySelectorAll('[data-special]').forEach(b=>b.onclick=()=>openSpecialGift(n,b.dataset.special));
+  content.querySelector('[data-chapter]').onclick=()=>{const target=one?2:1;if(target>unlocked()){showLockedMessage(target);return;}openDay(target);};
+  modal.scrollTop=0;
+}
+function openSpecialGift(n,id){
+  if(n>unlocked() || !specialIds[n].includes(id)) return;
+  if(id!=='quiz') specialMark(id);
+  const gift=specialGifts[id];
+  content.innerHTML=`<div class="sp-page sp-detail"><button class="sp-back" type="button">← Volver a las sorpresas del día ${n}</button><div class="sp-kicker">UN PEDACITO DE NOSOTROS · CAPÍTULO 0${n}</div>${id==='quiz'?`<h2>¿Qué día volvimos a salir juntos?</h2><p>Una pregunta para desbloquear tu premio secreto.</p><div class="sp-answers">${['17 de enero de 2026','20 de diciembre de 2025','14 de febrero de 2026'].map((v,i)=>`<button data-guess="${i}">${v}</button>`).join('')}</div><div class="sp-feedback" aria-live="polite">${specialSeen.has('quiz')?'♡ Ya desbloqueaste tu abrazo larguísimo. ¡Podés jugar otra vez!':''}</div>`:`<h2>${gift.title}</h2>${gift.photos?.length?galleryCards(gift.photos):''}<p class="sp-lettertext">${gift.body}</p>${id==='ticket'?'<div class="sp-ticket"><div class="sp-kicker">PASE PARA DOS · SIN VENCIMIENTO</div><h3>De la escuela a nosotros ♡</h3><button class="sp-cta" id="sp-save">Guardar boleto</button><p id="sp-save-status" aria-live="polite"></p></div>':''}${id==='promise'?'<div class="sp-promise">♡ Vos y yo, un día a la vez.</div>':''}`}</div>`;
+  content.querySelector('.sp-back').onclick=()=>renderSpecialDay(n);
+  content.querySelectorAll('[data-guess]').forEach(b=>b.onclick=()=>{const right=b.dataset.guess==='1';if(right)specialMark('quiz');content.querySelector('.sp-feedback').textContent=right?'¡Siii! ♡ Premio desbloqueado: un abrazo larguísimo cuando nos veamos.':'Casi, mi precioso. Probá otra vez ♡';});
+  const save=content.querySelector('#sp-save');
+  if(save) save.onclick=()=>{const blob=new Blob(['BOLETO DE COLECCIÓN 002\n'+specialGifts.ticket.body+'\n\nCon todo mi amor ♡'],{type:'text/plain;charset=utf-8'});const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download='boleto-de-nosotros.txt';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);content.querySelector('#sp-save-status').textContent='♡ Tu boleto está listo para guardar.';};
+  modal.scrollTop=0;
 }
 
 $('#close').onclick = () => modal.close();

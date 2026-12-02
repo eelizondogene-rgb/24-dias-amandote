@@ -68,7 +68,8 @@ const DAYS = [
   {
     title:'Bienvenido, mi precioso',
     body:'Mi amor, este año quería regalarte algo que nadie más pudiera tener. Así que hice lo que mejor sé hacer: programarte un pedacito de mi corazón. Cada día vas a encontrar algo que me recuerda a vos. Espero que lo disfrutés tanto como yo disfruté imaginarlo.',
-    type:'letter'
+    type:'letter',
+    photos:['favoritaJuntos']
   },
   {
     title:'De la escuela a nosotros',
