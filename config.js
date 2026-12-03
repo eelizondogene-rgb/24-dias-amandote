@@ -20,6 +20,11 @@ const TRACKS = {
 
 const MEDIA = {
   photos: {
+    bebesNuevo:{src:"assets/fotos/foto-bebes.png",title:"Un recuerdo de infancia"},
+    promesaNuevo:{src:"assets/fotos/anillo-promesa-playa.png",title:"Nuestro anillo de promesa junto al mar"},
+    cumpleNuevo1:{src:'assets/fotos/cumple-juntos-1.png',title:'Un día bonito juntos'},
+    cumpleNuevo2:{src:'assets/fotos/cumple-juntos-2.png',title:'Besitos en nuestro paseo'},
+    cascosNuevo:{src:'assets/fotos/aventura-cascos.png',title:'Nuestra aventura en moto'},
     aniversario14: {src:'assets/fotos/14 DE FEBRERO.jpeg', title:'14 de febrero'},
     anillo: {src:'assets/fotos/ANILLO DE PROMESA.jpg', title:'Anillo de promesa'},
     concierto1: {src:'assets/fotos/CONCIERTO LENNY.jpeg', title:'Concierto de Lenny'},
@@ -61,7 +66,7 @@ const MEDIA = {
     sanCarlos: {src:'assets/videos/VIDEO DE SAN CARLOS.MOV', title:'Video de San Carlos'},
     poas: {src:'assets/videos/VIDEO PASEO AL POAS.MOV', title:'Video del paseo al Poás'}
   },
-  gallery: ['primeraSalida','primerasFotos','primerasCitas','detallesCitas','miradorFav','miradorLinda','momentosMirador','sanCarlos','paseoPlaya','playaLinda','manuelAntonio','moto','parque1','parque2','cumple','concierto1','concierto2','aniversario14','anillo','carro','salidaComer','cine','pulgui','regresoViaje','besito','favoritaJuntos','novioLoca','favoritaAmor','fotitoLinda','primeraVez','escapadaLA','misc1','misc2','misc3']
+  gallery: ['bebesNuevo','promesaNuevo','cumpleNuevo1','cumpleNuevo2','cascosNuevo','primeraSalida','primerasFotos','primerasCitas','detallesCitas','miradorFav','miradorLinda','momentosMirador','sanCarlos','paseoPlaya','playaLinda','manuelAntonio','moto','parque1','parque2','cumple','concierto1','concierto2','aniversario14','anillo','carro','salidaComer','cine','pulgui','regresoViaje','besito','favoritaJuntos','novioLoca','favoritaAmor','fotitoLinda','primeraVez','escapadaLA','misc1','misc2','misc3']
 };
 
 const DAYS = [
@@ -119,7 +124,8 @@ const DAYS = [
   {
     title:'Diez cosas que amo de vos',
     body:'1. Tu compañía.\n2. Tu sentido del humor.\n3. Tus abrazos.\n4. Tu sonrisa.\n5. Compartir videojuegos con vos.\n6. Nuestras conversaciones.\n7. Tu lado aventurero.\n8. Las ganas que siempre tengo de verte.\n9. La confianza que vamos construyendo.\n10. Y sobre todo, que seas vos.',
-    type:'letter'
+    type:'letter',
+    photos:['cumpleNuevo1','cumpleNuevo2']
   },
   {
     title:'Noche gamer',
@@ -131,7 +137,7 @@ const DAYS = [
     title:'San Carlos',
     body:'Nuestra escapada a San Carlos fue divertida y de miedo al mismo tiempo porque iba sin que mis papás supieran, pero sigue siendo uno de los viajes más lindos que he tenido. Tener esa aventura con vos la hace todavía más especial.',
     type:'mixed',
-    photos:['sanCarlos'],
+    photos:['sanCarlos','cascosNuevo','moto'],
     videos:['sanCarlos']
   },
   {
@@ -146,8 +152,9 @@ const DAYS = [
     track:'intima'
   },
   {
-    title:'Armá nuestro recuerdo',
-    body:'Deslizá las piezas para reconstruir una de mis fotos favoritas de nosotros.',
+    title:'Una cápsula del tiempo',
+    body:'Una fotografía de infancia, recuerdos de hoy y una carta para todo lo que todavía nos falta vivir.',
+    photos:['bebesNuevo','favoritaJuntos'],
     type:'puzzle',
     photo:'favoritaJuntos'
   },
@@ -158,8 +165,9 @@ const DAYS = [
     coupon:'Masaje, abrazos y mimos'
   },
   {
-    title:'El tiempo con vos',
-    body:'Qué bonito contar el tiempo desde que comenzamos esta historia. Y qué bonito pensar en todo lo que todavía nos falta vivir.',
+    title:'Las promesas de nosotros',
+    body:'Un anillo, un pedacito de nuestra historia y muchas promesas que quiero cuidar con usted.',
+    photos:['promesaNuevo'],
     type:'counter'
   },
   {
