@@ -509,7 +509,7 @@ function nextQuiz(e,mark){
 }
 function nextMemory(e,pics,mark){
   const deck=shuffle([...pics,...pics]);let first=-1,moves=0,busy=false,timer;const matched=new Set();
-  e.innerHTML=`<p>Encontrá las seis parejas de recuerdos.</p><p id="nx-status" aria-live="polite">0 movimientos · 0 / 6 parejas</p><div class="nx-memory">${deck.map((_,i)=>`<button data-card="${i}" aria-label="Carta ${i+1}">♡</button>`).join('')}</div><button id="nx-restart">Reiniciar partida</button>`;
+  e.innerHTML=`<p>Encontrá las seis parejas de recuerdos.</p><p id="nx-status" aria-live="polite">0 movimientos · 0 / 6 parejas</p><div class="nx-memory-board">${deck.map((_,i)=>`<button data-card="${i}" aria-label="Carta ${i+1}">♡</button>`).join('')}</div><button id="nx-restart">Reiniciar partida</button>`;
   const cards=[...e.querySelectorAll('[data-card]')];const flip=(i,on)=>{const b=cards[i];b.innerHTML=on?`<img src="${MEDIA.photos[deck[i]].src}" alt="${MEDIA.photos[deck[i]].title}">`:'♡';b.classList.toggle('flipped',on);};
   const status=()=>{$('#nx-status').textContent=`${moves} movimientos · ${matched.size/2} / 6 parejas`;};
   cards.forEach((b,i)=>b.onclick=()=>{if(busy||matched.has(i)||i===first)return;flip(i,true);if(first===-1){first=i;return;}moves++;const a=first;first=-1;if(deck[a]===deck[i]){matched.add(a);matched.add(i);cards[a].disabled=cards[i].disabled=true;status();if(matched.size===deck.length){const best=Math.min(moves,nextRead('memoryBest',moves));nextWrite('memoryBest',best);mark();$('#nx-status').textContent=`¡Ganaste en ${moves} movimientos! Récord: ${best}. Tu recompensa está desbloqueada. ♡`;}}else{busy=true;status();timer=setTimeout(()=>{flip(a,false);flip(i,false);busy=false;},850);}});
